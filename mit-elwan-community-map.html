@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>خريطة ميت علوان المجتمعية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #EAE1CC;
+    --bg-deep: #DCD0B3;
+    --ink: #2B241C;
+    --ink-soft: #5B5245;
+    --paper: #F6F1E4;
+    --line: #C9BB99;
+    --accent: #1E5C58;
+    --accent-light: #2E7A73;
+    --boundary: #C1502B;
+
+    --c-waste: #B5442E;
+    --c-access: #2A5C8A;
+    --c-green: #5C7A3D;
+    --c-homeless: #C98A2B;
+    --c-other: #6B6459;
+
+    --radius: 14px;
+    --shadow: 0 6px 20px rgba(43,36,28,0.18);
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(255,255,255,0.35), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    color: var(--ink);
+    min-height:100vh;
+    padding-bottom: 40px;
+  }
+
+  header{
+    padding: 22px 18px 14px;
+    text-align:center;
+    position:relative;
+  }
+  header .eyebrow{
+    font-size:12px;
+    letter-spacing:1px;
+    color: var(--accent);
+    font-weight:700;
+    text-transform:uppercase;
+  }
+  header h1{
+    font-family:'Cairo', sans-serif;
+    font-weight:900;
+    font-size: clamp(24px, 6vw, 34px);
+    margin: 4px 0 2px;
+    color: var(--ink);
+  }
+  header p.sub{
+    font-size:13px;
+    color: var(--ink-soft);
+    margin:0;
+  }
+
+  .stats-row{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:14px;
+    padding: 0 12px;
+  }
+  .stat-chip{
+    background: var(--paper);
+    border:1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size:12px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    cursor:pointer;
+    user-select:none;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .stat-chip:active{ transform: scale(0.96); }
+  .stat-chip.off{ opacity:.35; }
+  .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+
+  main{
+    max-width: 560px;
+    margin: 18px auto 0;
+    padding: 0 14px;
+  }
+
+  .map-card{
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 10px;
+    position: relative;
+    border: 1px solid var(--line);
+  }
+  .map-card .map-label{
+    position:absolute;
+    top:14px;
+    right:18px;
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:13px;
+    color: var(--boundary);
+    background: rgba(246,241,228,0.9);
+    padding: 3px 10px;
+    border-radius: 8px;
+    letter-spacing: .5px;
+    z-index:3;
+  }
+  .map-card .compass{
+    position:absolute;
+    left:16px;
+    top:16px;
+    font-size: 20px;
+    color: var(--ink-soft);
+    z-index:3;
+    opacity:0.7;
+  }
+  .map-card .scale-note{
+    position:absolute;
+    left:16px;
+    bottom:12px;
+    font-size:10px;
+    color: var(--ink-soft);
+    background: rgba(246,241,228,0.9);
+    padding: 2px 8px;
+    border-radius:6px;
+    z-index:3;
+  }
+
+  svg#mapSvg{ width:100%; height:auto; display:block; touch-action: manipulation; cursor: crosshair; }
+
+  .street-label{
+    font-size: 13px;
+    fill: var(--ink-soft);
+    font-family:'Tajawal', sans-serif;
+    font-weight:700;
+  }
+
+  .hint-banner{
+    margin-top:12px;
+    background: rgba(30,92,88,0.08);
+    border: 1px dashed var(--accent);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    text-align:center;
+  }
+
+  .legend-section{ margin-top:22px; }
+  .legend-title{
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:15px;
+    margin-bottom:8px;
+  }
+  .landmark-legend{
+    display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft);
+  }
+  .landmark-legend span{ display:flex; align-items:center; gap:4px; }
+
+  .list-section{ margin-top: 26px; }
+  .list-header{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;
+  }
+  .issue-item{
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .issue-item .badge{
+    width: 12px; height:12px; border-radius:50%; margin-top:4px; flex:none;
+  }
+  .issue-item .body{ flex:1; min-width:0; }
+  .issue-item .meta{
+    font-size:11px; color: var(--ink-soft); margin-top:2px;
+  }
+  .issue-item .note{ font-size:14px; font-weight:500; word-break:break-word; }
+  .issue-item button.del{
+    background:none; border:none; color:var(--ink-soft); font-size:16px; cursor:pointer; padding:2px 6px;
+  }
+  .issue-item button.del:hover{ color: var(--c-waste); }
+  .empty-note{
+    font-size:13px; color: var(--ink-soft); text-align:center; padding: 18px 0;
+  }
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(43,36,28,0.45);
+    display:none; align-items:flex-end; justify-content:center; z-index:50;
+  }
+  .overlay.show{ display:flex; }
+  .sheet{
+    background: var(--paper);
+    width:100%; max-width:560px;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 18px 26px;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.25);
+    animation: slideUp .22s ease;
+  }
+  @keyframes slideUp{ from{ transform: translateY(30px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+  .sheet h3{
+    font-family:'Cairo', sans-serif; font-weight:800; font-size:17px; margin:0 0 12px;
+  }
+  .cat-grid{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .cat-btn{
+    border:2px solid transparent;
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size:13px;
+    font-weight:700;
+    font-family:'Tajawal', sans-serif;
+    display:flex; align-items:center; gap:6px;
+    cursor:pointer;
+    color: var(--ink);
+  }
+  .cat-btn.selected{ border-color: currentColor; background: rgba(0,0,0,0.04); }
+  label.field-label{ font-size:12px; color: var(--ink-soft); font-weight:700; display:block; margin-bottom:5px; }
+  textarea, input[type=text]{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family:'Tajawal', sans-serif;
+    font-size:14px;
+    resize:vertical;
+    margin-bottom:12px;
+    background:#fff;
+    color: var(--ink);
+  }
+  .sheet .actions{ display:flex; gap:10px; }
+  .btn{
+    flex:1;
+    border:none;
+    border-radius: 10px;
+    padding: 12px;
+    font-family:'Cairo', sans-serif;
+    font-weight:800;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .btn.primary{ background: var(--accent); color:#fff; }
+  .btn.primary:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn.ghost{ background: transparent; border:1px solid var(--line); color: var(--ink); }
+
+  .detail-sheet .cat-tag{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700;
+    padding:4px 10px; border-radius:999px; background:rgba(0,0,0,0.05); margin-bottom:10px;
+  }
+
+  .loading, .error-banner{
+    text-align:center; padding: 30px 10px; color: var(--ink-soft); font-size:13px;
+  }
+  .error-banner{ color:#8a3a24; }
+
+  footer{
+    text-align:center;
+    font-size:11px;
+    color: var(--ink-soft);
+    margin-top: 30px;
+    padding: 0 20px;
+  }
+
+  @media (max-width:380px){
+    .cat-btn{ font-size:12px; padding:7px 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">شباب مصري مزدهر · كفر الشيخ</div>
+  <h1>خريطة ميت علوان المجتمعية</h1>
+  <p class="sub">حي شرق مدينة كفر الشيخ — اضغط أي نقطة داخل الحي وسجّل المشكلة اللي شايفها</p>
+
+  <div class="stats-row" id="statsRow"></div>
+</header>
+
+<main>
+
+  <div class="map-card">
+    <div class="map-label">ميت علوان</div>
+    <div class="compass">⌃</div>
+    <svg id="mapSvg" viewBox="0 0 640 700" xmlns="http://www.w3.org/2000/svg">
+      <!-- boundary -->
+      <polygon id="boundary"
+        points="120,58 300,42 340,80 385,58 470,150 500,230 480,360 460,470 430,560 260,580 150,555 85,520 70,440 95,300 90,180"
+        fill="rgba(30,92,88,0.05)" stroke="var(--boundary)" stroke-width="3.2" stroke-dasharray="9 7" stroke-linejoin="round"/>
+
+      <!-- internal texture: informal narrow lanes suggestion -->
+      <g stroke="#C9BB99" stroke-width="1.1" fill="none" opacity="0.55">
+        <path d="M140,120 C 220,140 260,190 240,250 S 300,340 280,410" />
+        <path d="M330,110 C 300,180 360,220 330,290 S 380,380 350,460" />
+        <path d="M420,180 C 380,230 420,270 390,330 S 420,420 380,480" />
+        <path d="M180,300 C 240,320 260,380 220,420" />
+        <path d="M170,420 C 230,440 260,480 230,520" />
+      </g>
+
+      <!-- street labels -->
+      <text x="55" y="330" class="street-label" transform="rotate(-90 55 330)">شارع الجمهورية</text>
+      <text x="230" y="600" class="street-label">شارع الخليفة المأمون</text>
+
+      <!-- cemetery hint -->
+      <g transform="translate(148,422)">
+        <circle r="16" fill="#5C7A3D" opacity="0.18"/>
+        <circle r="16" fill="none" stroke="#5C7A3D" stroke-width="1.4" stroke-dasharray="3 3"/>
+      </g>
+
+      <g id="landmarksLayer"></g>
+      <g id="issuesLayer"></g>
+    </svg>
+  </div>
+
+  <div class="hint-banner">
+    🟩 البقعة الخضراء المنقّطة غرب الحي دي <b>مقابر مش حديقة</b> — يعني الحي من غير مساحة خضراء عامة حقيقية. النقط الرمادية التانية أماكن حقيقية (مساجد، مدارس، نادي) موجودة فعلاً.
+  </div>
+
+  <div class="legend-section">
+    <div class="legend-title">الأماكن الثابتة على الخريطة</div>
+    <div class="landmark-legend" id="landmarkLegend"></div>
+  </div>
+
+  <div class="list-section">
+    <div class="list-header">
+      <div class="legend-title" style="margin:0;">المشاكل المسجّلة (<span id="countTotal">0</span>)</div>
+    </div>
+    <div id="issuesList"></div>
+  </div>
+
+  <footer>
+    البيانات هنا مشتركة بين كل من يفتح هذه الخريطة من فريقكم — أي مشكلة تسجّلها بيشوفها الكل.
+  </footer>
+</main>
+
+<!-- Add issue sheet -->
+<div class="overlay" id="addOverlay">
+  <div class="sheet">
+    <h3>سجّل مشكلة في هذه النقطة</h3>
+    <div class="cat-grid" id="catGrid"></div>
+    <label class="field-label">وصف قصير (اختياري)</label>
+    <textarea id="noteInput" rows="2" placeholder="مثال: تراكم قمامة أمام المدخل من 3 أيام"></textarea>
+    <label class="field-label">اسمك (اختياري، يفيد في المتابعة)</label>
+    <input type="text" id="authorInput" placeholder="اسمك">
+    <div class="actions">
+      <button class="btn ghost" id="cancelAdd">إلغاء</button>
+      <button class="btn primary" id="saveAdd" disabled>حفظ المشكلة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail sheet -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet detail-sheet">
+    <span class="cat-tag" id="detailCatTag"></span>
+    <h3 id="detailNote" style="font-family:'Tajawal',sans-serif; font-weight:500; font-size:15px;"></h3>
+    <div class="meta" id="detailMeta" style="margin-bottom:16px;"></div>
+    <div class="actions">
+      <button class="btn ghost" id="closeDetail">إغلاق</button>
+      <button class="btn primary" id="deleteIssueBtn" style="background:var(--c-waste);">حذف</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const CATEGORIES = {
+    waste:    { label:'قمامة',       color:'var(--c-waste)',    hex:'#B5442E' },
+    access:   { label:'ذوي إعاقة',   color:'var(--c-access)',   hex:'#2A5C8A' },
+    green:    { label:'تشجير',       color:'var(--c-green)',    hex:'#5C7A3D' },
+    homeless: { label:'تشرد',        color:'var(--c-homeless)', hex:'#C98A2B' },
+    other:    { label:'أخرى',        color:'var(--c-other)',    hex:'#6B6459' }
+  };
+
+  const LANDMARKS = [
+    { x:291, y:324, label:'مسجد النور', type:'مسجد' },
+    { x:148, y:422, label:'مسجد الشيخة زهرة (قرب المقابر)', type:'مسجد' },
+    { x:127, y:528, label:'مسجد الخياط', type:'مسجد' },
+    { x:396, y:619, label:'جامع أبو العزائم', type:'مسجد' },
+    { x:226, y:455, label:'نادي ميت علوان الرياضي', type:'نادي' },
+    { x:217, y:392, label:'مجمع مدارس (إعدادي / بنات)', type:'مدرسة' }
+  ];
+
+  const STORAGE_PREFIX = 'issue:';
+  let issues = [];
+  let activeFilters = new Set(Object.keys(CATEGORIES));
+  let pendingPoint = null;
+  let storageAvailable = true;
+  let lastAuthor = '';
+
+  const svg = document.getElementById('mapSvg');
+  const boundary = document.getElementById('boundary');
+  const issuesLayer = document.getElementById('issuesLayer');
+  const landmarksLayer = document.getElementById('landmarksLayer');
+  const statsRow = document.getElementById('statsRow');
+  const landmarkLegend = document.getElementById('landmarkLegend');
+  const issuesList = document.getElementById('issuesList');
+  const countTotal = document.getElementById('countTotal');
+
+  const addOverlay = document.getElementById('addOverlay');
+  const catGrid = document.getElementById('catGrid');
+  const noteInput = document.getElementById('noteInput');
+  const authorInput = document.getElementById('authorInput');
+  const saveAdd = document.getElementById('saveAdd');
+  const cancelAdd = document.getElementById('cancelAdd');
+
+  const detailOverlay = document.getElementById('detailOverlay');
+  const detailCatTag = document.getElementById('detailCatTag');
+  const detailNote = document.getElementById('detailNote');
+  const detailMeta = document.getElementById('detailMeta');
+  const closeDetail = document.getElementById('closeDetail');
+  const deleteIssueBtn = document.getElementById('deleteIssueBtn');
+  let detailTargetId = null;
+  let selectedCategory = null;
+
+  function svgNS(tag){ return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+
+  function buildLandmarks(){
+    LANDMARKS.forEach(lm=>{
+      const g = svgNS('g');
+      g.setAttribute('transform', `translate(${lm.x},${lm.y})`);
+      const c = svgNS('circle');
+      c.setAttribute('r','7'); c.setAttribute('fill','#F6F1E4');
+      c.setAttribute('stroke','var(--ink-soft)'); c.setAttribute('stroke-width','1.6');
+      const t = svgNS('title'); t.textContent = lm.label;
+      g.appendChild(c); g.appendChild(t);
+      landmarksLayer.appendChild(g);
+
+      const legendItem = document.createElement('span');
+      legendItem.innerHTML = `<span class="dot" style="background:#F6F1E4;border:1.6px solid var(--ink-soft);"></span>${lm.label}`;
+      landmarkLegend.appendChild(legendItem);
+    });
+  }
+
+  function buildStatsRow(){
+    statsRow.innerHTML = '';
+    Object.entries(CATEGORIES).forEach(([key,cat])=>{
+      const chip = document.createElement('div');
+      chip.className = 'stat-chip';
+      chip.dataset.key = key;
+      chip.innerHTML = `<span class="dot" style="background:${cat.hex}"></span><span>${cat.label}</span><b id="chipCount-${key}">0</b>`;
+      chip.addEventListener('click', ()=>{
+        if(activeFilters.has(key)){ activeFilters.delete(key); chip.classList.add('off'); }
+        else { activeFilters.add(key); chip.classList.remove('off'); }
+        renderIssues();
+      });
+      statsRow.appendChild(chip);
+    });
+  }
+
+  function buildCatGrid(){
+    catGrid.innerHTML = '';
+    Object.entries(CATEGORIES).forEach(([key,cat])=>{
+      const btn = document.createElement('button');
+      btn.type='button';
+      btn.className='cat-btn';
+      btn.style.color = cat.hex;
+      btn.innerHTML = `<span class="dot" style="background:${cat.hex}"></span>${cat.label}`;
+      btn.addEventListener('click', ()=>{
+        selectedCategory = key;
+        [...catGrid.children].forEach(c=>c.classList.remove('selected'));
+        btn.classList.add('selected');
+        saveAdd.disabled = false;
+      });
+      catGrid.appendChild(btn);
+    });
+  }
+
+  function pointFromEvent(evt){
+    const rect = svg.getBoundingClientRect();
+    const viewBox = svg.viewBox.baseVal;
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    const x = ((clientX - rect.left) / rect.width) * viewBox.width;
+    const y = ((clientY - rect.top) / rect.height) * viewBox.height;
+    return { x: Math.round(x), y: Math.round(y) };
+  }
+
+  function isInsideBoundary(x,y){
+    // point-in-polygon check
+    const pts = boundary.points;
+    let inside = false;
+    let j = pts.numberOfItems - 1;
+    for(let i=0;i<pts.numberOfItems;i++){
+      const pi = pts.getItem(i), pj = pts.getItem(j);
+      if( ((pi.y>y) !== (pj.y>y)) &&
+          (x < (pj.x-pi.x)*(y-pi.y)/(pj.y-pi.y)+pi.x) ){
+        inside = !inside;
+      }
+      j = i;
+    }
+    return inside;
+  }
+
+  svg.addEventListener('click', (evt)=>{
+    const p = pointFromEvent(evt);
+    if(!isInsideBoundary(p.x,p.y)) return;
+    pendingPoint = p;
+    selectedCategory = null;
+    noteInput.value=''; 
+    authorInput.value = lastAuthor;
+    saveAdd.disabled = true;
+    [...catGrid.children].forEach(c=>c.classList.remove('selected'));
+    addOverlay.classList.add('show');
+  });
+
+  cancelAdd.addEventListener('click', ()=> addOverlay.classList.remove('show'));
+
+  saveAdd.addEventListener('click', async ()=>{
+    if(!selectedCategory || !pendingPoint) return;
+    lastAuthor = authorInput.value.trim();
+    const record = {
+      id: STORAGE_PREFIX + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      category: selectedCategory,
+      note: noteInput.value.trim(),
+      author: lastAuthor,
+      x: pendingPoint.x, y: pendingPoint.y,
+      ts: Date.now()
+    };
+    saveAdd.disabled = true; saveAdd.textContent = 'بيتحفظ...';
+    try{
+      if(storageAvailable){
+        await window.storage.set(record.id, JSON.stringify(record), true);
+      }
+    }catch(e){
+      console.error('storage set failed', e);
+      storageAvailable = false;
+    }
+    issues.push(record);
+    addOverlay.classList.remove('show');
+    saveAdd.textContent = 'حفظ المشكلة';
+    renderIssues();
+  });
+
+  function timeAgo(ts){
+    const diff = Math.floor((Date.now()-ts)/1000);
+    if(diff<60) return 'دلوقتي';
+    if(diff<3600) return `منذ ${Math.floor(diff/60)} د`;
+    if(diff<86400) return `منذ ${Math.floor(diff/3600)} س`;
+    return `منذ ${Math.floor(diff/86400)} يوم`;
+  }
+
+  function openDetail(record){
+    detailTargetId = record.id;
+    const cat = CATEGORIES[record.category];
+    detailCatTag.innerHTML = `<span class="dot" style="background:${cat.hex}"></span>${cat.label}`;
+    detailNote.textContent = record.note || '(بدون وصف)';
+    detailMeta.textContent = `${record.author ? 'بواسطة ' + record.author + ' · ' : ''}${timeAgo(record.ts)}`;
+    detailOverlay.classList.add('show');
+  }
+  closeDetail.addEventListener('click', ()=> detailOverlay.classList.remove('show'));
+  deleteIssueBtn.addEventListener('click', async ()=>{
+    if(!detailTargetId) return;
+    try{
+      if(storageAvailable) await window.storage.delete(detailTargetId, true);
+    }catch(e){ console.error('delete failed', e); }
+    issues = issues.filter(i=>i.id!==detailTargetId);
+    detailOverlay.classList.remove('show');
+    renderIssues();
+  });
+
+  function renderIssues(){
+    // map pins
+    issuesLayer.innerHTML='';
+    issues.filter(i=>activeFilters.has(i.category)).forEach(rec=>{
+      const cat = CATEGORIES[rec.category];
+      const g = svgNS('g');
+      g.setAttribute('transform', `translate(${rec.x},${rec.y})`);
+      g.style.cursor='pointer';
+      const circle = svgNS('circle');
+      circle.setAttribute('r','9');
+      circle.setAttribute('fill', cat.hex);
+      circle.setAttribute('stroke', '#fff');
+      circle.setAttribute('stroke-width','2');
+      g.appendChild(circle);
+      g.addEventListener('click', (e)=>{ e.stopPropagation(); openDetail(rec); });
+      issuesLayer.appendChild(g);
+    });
+
+    // counts
+    const counts = {};
+    Object.keys(CATEGORIES).forEach(k=>counts[k]=0);
+    issues.forEach(i=> counts[i.category] = (counts[i.category]||0)+1 );
+    Object.keys(CATEGORIES).forEach(k=>{
+      const el = document.getElementById('chipCount-'+k);
+      if(el) el.textContent = counts[k];
+    });
+    countTotal.textContent = issues.length;
+
+    // list
+    issuesList.innerHTML='';
+    if(issues.length===0){
+      issuesList.innerHTML = '<div class="empty-note">لسه مفيش مشاكل متسجلة. اضغط على أي نقطة داخل حدود الحي في الخريطة عشان تبدأ.</div>';
+      return;
+    }
+    [...issues].sort((a,b)=>b.ts-a.ts).forEach(rec=>{
+      const cat = CATEGORIES[rec.category];
+      const item = document.createElement('div');
+      item.className='issue-item';
+      item.innerHTML = `
+        <div class="badge" style="background:${cat.hex}"></div>
+        <div class="body">
+          <div class="note">${rec.note ? escapeHtml(rec.note) : '(بدون وصف) — ' + cat.label}</div>
+          <div class="meta">${cat.label}${rec.author ? ' · ' + escapeHtml(rec.author) : ''} · ${timeAgo(rec.ts)}</div>
+        </div>
+        <button class="del" title="حذف" data-id="${rec.id}">✕</button>
+      `;
+      item.querySelector('.del').addEventListener('click', async ()=>{
+        try{ if(storageAvailable) await window.storage.delete(rec.id, true); }catch(e){ console.error(e); }
+        issues = issues.filter(i=>i.id!==rec.id);
+        renderIssues();
+      });
+      issuesList.appendChild(item);
+    });
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  async function loadIssues(){
+    issuesList.innerHTML = '<div class="loading">بيتحمّل...</div>';
+    try{
+      const listRes = await window.storage.list(STORAGE_PREFIX, true);
+      const keys = (listRes && listRes.keys) ? listRes.keys : [];
+      if(keys.length){
+        const results = await Promise.all(keys.map(k=>
+          window.storage.get(k, true).catch(()=>null)
+        ));
+        issues = results.filter(Boolean).map(r=>{
+          try{ return JSON.parse(r.value); }catch(e){ return null; }
+        }).filter(Boolean);
+      }
+    }catch(e){
+      console.error('load failed', e);
+      storageAvailable = false;
+      issuesList.innerHTML = '<div class="error-banner">تعذر تحميل البيانات المشتركة، هتشتغل الخريطة بشكل مؤقت خلال الجلسة دي بس.</div>';
+    }
+    renderIssues();
+  }
+
+  buildLandmarks();
+  buildStatsRow();
+  buildCatGrid();
+  loadIssues();
+})();
+</script>
+
+</body>
+</html>
